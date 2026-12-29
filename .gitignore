@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local agent/tooling config and specs — kept on disk, not part of the remote repo
+SKILLS.md
+project-spec.md
+.agents/
+.impeccable/

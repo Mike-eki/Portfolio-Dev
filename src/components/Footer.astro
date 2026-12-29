@@ -1,0 +1,42 @@
+---
+import ExternalLink from './icons/ExternalLink.astro';
+
+interface Props {
+  endLine: string;
+}
+
+const { endLine } = Astro.props;
+---
+
+<footer class="border-t border-metal/25 px-6 py-8">
+  <div class="mx-auto max-w-6xl text-center">
+    <p
+      class="font-mono text-[11px] uppercase tracking-[0.3em] text-gold"
+      data-i18n="demo.endLine"
+    >
+      * {endLine} *
+    </p>
+    <div
+      class="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-metal"
+    >
+      <span>
+        <span data-i18n="footer.built">Built with</span>
+        <span class="text-star">Astro · TypeScript · Tailwind</span>
+      </span>
+      <span aria-hidden="true" class="text-metal/50">·</span>
+      <a
+        href="https://github.com/mike-eki/Portfolio-Dev"
+        target="_blank"
+        rel="noreferrer noopener"
+        class="inline-flex items-center gap-1 transition-colors hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+      >
+        <span data-i18n="footer.source">Source on GitHub</span>
+        <ExternalLink class="h-3 w-3" />
+      </a>
+      <span aria-hidden="true" class="text-metal/50">·</span>
+      <span data-i18n="footer.revision">v1.0 · first public release</span>
+      <span aria-hidden="true" class="text-metal/50">·</span>
+      <span data-i18n="footer.noTracking">No trackers were harmed</span>
+    </div>
+  </div>
+</footer>

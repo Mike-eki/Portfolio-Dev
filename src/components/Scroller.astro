@@ -1,0 +1,152 @@
+---
+interface Props {
+  text: string;
+  /** Dotted dict path; on language switch the scroller re-reads it live. */
+  i18nKey: string;
+  /** Alternate dict path used on touch-first devices (keyboard copy would lie there). */
+  i18nKeyTouch?: string;
+}
+
+const { text, i18nKey, i18nKeyTouch } = Astro.props;
+---
+
+<div
+  class="scroller overflow-hidden border-y border-metal/25 bg-void/70 py-3"
+  data-scroller
+  data-i18n-key={i18nKey}
+  data-i18n-key-touch={i18nKeyTouch}
+  style="mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);"
+  aria-hidden="true"
+>
+  <div class="scroller-track whitespace-nowrap font-mono text-sm uppercase tracking-[0.22em] will-change-transform">
+    {text}
+  </div>
+</div>
+
+<script>
+  import { activeLang } from '../i18n/current';
+
+  // The signature: a cracktro scroller — every glyph rides a sine wave while
+  // the whole track travels left. Rebuilt live when the language flips.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Same desktop-class test the keyboard system uses — touch-first devices get
+  // the touch copy instead of instructions for keys they don't have. Re-read on
+  // every build: device emulation and hot-plugged peripherals can flip it live.
+  const desktopPointer = window.matchMedia('(pointer: fine) and (hover: hover)');
+
+  interface ScrollerInstance {
+    bar: HTMLElement;
+    track: HTMLElement;
+    key: string;
+    chars: { el: HTMLSpanElement; x: number }[];
+    copyWidth: number;
+    offset: number;
+    t: number;
+  }
+
+  function readText(key: string): string {
+    const dict = window.__TRANSLATIONS__?.[activeLang()] as Record<string, unknown> | undefined;
+    let node: unknown = dict;
+    for (const part of key.split('.')) {
+      node = node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined;
+    }
+    return typeof node === 'string' ? node : '';
+  }
+
+  function build(inst: ScrollerInstance) {
+    const { bar, track } = inst;
+    inst.key = !desktopPointer.matches && bar.dataset.i18nKeyTouch
+      ? bar.dataset.i18nKeyTouch
+      : (bar.dataset.i18nKey ?? '');
+    const text = readText(inst.key) || track.textContent || '';
+    track.innerHTML = '';
+
+    // One measuring copy sets the loop width; enough copies fill the screen.
+    const first = document.createElement('span');
+    first.textContent = text + ' ';
+    track.appendChild(first);
+    inst.copyWidth = Math.max(first.offsetWidth, 1);
+    const needed = Math.ceil((bar.offsetWidth * 2) / inst.copyWidth) + 1;
+
+    inst.chars = [];
+    const addCopy = (host: HTMLElement) => {
+      for (const ch of text + ' ') {
+        const s = document.createElement('span');
+        s.textContent = ch === ' ' ? ' ' : ch;
+        s.style.display = 'inline-block';
+        s.style.willChange = 'transform';
+        if ('·—+*'.includes(ch)) s.classList.add('text-cyan');
+        else s.classList.add('text-gold');
+        host.appendChild(s);
+        inst.chars.push({ el: s, x: 0 });
+      }
+    };
+    track.removeChild(first);
+    for (let i = 0; i < needed; i++) addCopy(track);
+
+    // Cache each glyph's x inside the track once (layout is fixed after build).
+    inst.chars.forEach((c) => { c.x = c.el.offsetLeft; });
+    inst.copyWidth = track.scrollWidth / needed;
+  }
+
+  function step(inst: ScrollerInstance, dt: number) {
+    inst.t += dt;
+    inst.offset = (inst.offset + dt * 0.075) % inst.copyWidth;
+    inst.track.style.transform = `translateX(${-inst.offset}px)`;
+    for (const { el, x } of inst.chars) {
+      const y = Math.sin((x - inst.offset) * 0.035 + inst.t * 0.0022) * 7;
+      el.style.transform = `translateY(${y.toFixed(1)}px)`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const instances: ScrollerInstance[] = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-scroller]')
+    ).map((bar) => ({
+      bar,
+      track: bar.querySelector<HTMLElement>('.scroller-track')!,
+      key: '',
+      chars: [],
+      copyWidth: 1,
+      offset: 0,
+      t: Math.random() * 1000,
+    }));
+
+    if (instances.length === 0) return;
+
+    // Build always runs so the touch variant renders even with reduced motion.
+    instances.forEach(build);
+
+    // Rebuild on language switch, resize, and pointer-class changes (device
+    // emulation, hot-plugged peripherals). Registered before the reduced-motion
+    // exit so the text variant can still flip live.
+    new MutationObserver(() => instances.forEach(build)).observe(
+      document.documentElement,
+      { attributes: true, attributeFilter: ['lang'] }
+    );
+    window.addEventListener('resize', () => instances.forEach(build));
+    desktopPointer.addEventListener('change', () => instances.forEach(build));
+
+    if (reducedMotion.matches) {
+      // Static line: the greeting still reads, nothing waves.
+      instances.forEach((i) => { i.track.style.transform = 'none'; });
+      return;
+    }
+
+    let last = performance.now();
+    let inView = true;
+    function frame(now: number) {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      if (inView && !document.hidden) instances.forEach((i) => step(i, dt));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // Pause glyph math when no scroller is on screen.
+    const io = new IntersectionObserver((entries) => {
+      inView = entries.some((e) => e.isIntersecting);
+    }, { threshold: 0 });
+    instances.forEach((i) => io.observe(i.bar));
+  });
+</script>

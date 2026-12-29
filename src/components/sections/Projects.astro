@@ -1,8 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import GitHub from '../icons/GitHub.astro';
 import ExternalLink from '../icons/ExternalLink.astro';
-import Eye from '../icons/Eye.astro';
+import ScrollText from '../icons/ScrollText.astro';
 import Close from '../icons/Close.astro';
+import { isPlaceholderUrl } from '../../config/site';
+import { micro } from '../../styles/classes';
 
 interface ProjectImage {
   src: string;
@@ -11,11 +15,10 @@ interface ProjectImage {
 
 interface CaseStudy {
   problem: string;
-  requirements: string;
   decisions: string;
-  technologies: string;
-  approach: string;
   results: string;
+  /** Language-neutral diagram: each inner array is one arrow-joined chain. */
+  schema: string[][];
 }
 
 interface ProjectCard {
@@ -26,245 +29,256 @@ interface ProjectCard {
   technologies: string[];
   githubUrl: string;
   liveUrl?: string;
+  draft?: boolean;
   image: ProjectImage;
   caseStudy: CaseStudy;
 }
 
 interface CaseStudyStructure {
   problem: string;
-  requirements: string;
   decisions: string;
-  technologies: string;
-  approach: string;
+  schema: string;
   results: string;
 }
 
 interface Props {
   heading: string;
   intro: string;
+  demo: {
+    parts: {
+      productions: string;
+    };
+    unreleased: string;
+    wipNote: string;
+  };
   cards: ProjectCard[];
   caseStudyStructure: CaseStudyStructure;
 }
 
-const { heading, intro, cards, caseStudyStructure } = Astro.props as Props;
+const { heading, intro, demo, cards, caseStudyStructure } = Astro.props as Props;
+
+// astro:assets — resolve dict image paths ('images/projects/<file>.jpg') to
+// optimized images living in src/assets/projects/ via basename lookup.
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/projects/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+
+function resolveProjectImage(src: string): ImageMetadata | undefined {
+  const filename = src.split('/').pop();
+  if (!filename) return undefined;
+  return images[`../../assets/projects/${filename}`]?.default;
+}
+
 ---
 
-<section id="projects" class="px-6 py-12 space-y-10">
-  <header class="space-y-2">
-    <h2 class="text-2xl font-semibold">{heading}</h2>
-    <p class="max-w-2xl text-sm text-slate-300">{intro}</p>
-  </header>
+<section id="projects" class="border-b border-metal/25 px-6 py-16">
+  <div class="mx-auto max-w-6xl space-y-10">
+    <header>
+      <h2 class={`${micro} text-cyan`} data-i18n="demo.parts.productions">{demo.parts.productions}</h2>
+      <h3 class="mt-4 font-display text-3xl uppercase text-star sm:text-4xl" data-i18n="projects.heading">{heading}</h3>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-metal" data-i18n="projects.intro">{intro}</p>
+    </header>
 
-  <div class="grid gap-4 sm:grid-cols-1 lg:grid-cols-2" aria-label={heading}>
-    {cards.map((project) => (
-      <article
-        id={project.id}
-        tabindex="0"
-        data-project-card
-        class="flex max-sm:flex-col h-full overflow-hidden rounded-lg border border-slate-800 bg-slate-900/40 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:border-sky-400 transition-all"
-      >
-        <div class="relative w-1/2 max-sm:w-full flex-shrink-0 overflow-hidden border-r border-slate-800 bg-slate-900/80">
-          <img
-            src={project.image.src}
-            alt={project.image.alt}
-            loading="lazy"
-            class="h-full w-full object-cover"
-          />
-        </div>
-        <div class="flex flex-1 flex-col justify-between p-5">
-          <div class="space-y-2">
-            <h3 class="text-lg font-semibold">{project.name}</h3>
-            <p class="text-xs uppercase tracking-wide text-sky-400">{project.role}</p>
-            <p class="text-sm text-slate-300">{project.summary}</p>
-            <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-400">
-              {project.technologies.map((tech) => (
-                <span class="inline-flex items-center rounded-md bg-gray-400/10 px-2 py-1 text-xs font-medium text-gray-400 inset-ring inset-ring-gray-400/20">{tech}</span>
-              ))}
-            </div>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2 text-sm">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                class="inline-flex items-center gap-1 rounded-md border border-slate-700 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <GitHub />
-                <span>GitHub</span>
-              </a>
-            )}
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                class="inline-flex items-center gap-1 rounded-md border border-slate-700 px-3 py-1 text-xs font-medium text-slate-100 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <ExternalLink />
-                <span>Live demo</span>
-              </a>
-            )}
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+      {cards.map((project, index) => {
+        const resolved = resolveProjectImage(project.image.src);
+        const modalImageSrc = resolved?.src ?? project.image.src;
+        return (
+        <article
+          id={project.id}
+          tabindex="0"
+          data-project-card
+          class="flex h-full flex-col border-t border-metal/25 pt-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan max-sm:flex-col sm:flex-row sm:gap-5"
+        >
+          <div class="relative flex-shrink-0 overflow-hidden max-sm:w-full sm:w-44">
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md bg-sky-500 px-3 py-1 text-xs font-medium text-slate-950 hover:bg-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-              data-project-modal-open
-              data-project-name={project.name}
-              data-project-image-src={project.image.src}
-              data-project-image-alt={project.image.alt}
-              data-project-problem={project.caseStudy.problem}
-              data-project-requirements={project.caseStudy.requirements}
-              data-project-decisions={project.caseStudy.decisions}
-              data-project-technologies={project.caseStudy.technologies}
-              data-project-approach={project.caseStudy.approach}
-              data-project-results={project.caseStudy.results}
+              class="block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-inset"
+              data-project-zoom
+              data-project-image-src={modalImageSrc}
+              aria-label="Enlarge image"
+              data-i18n-attr-aria-label="projects.zoomImage"
             >
-              <span>View details</span>
-              <Eye />
+              {resolved ? (
+                <Image
+                  src={resolved}
+                  alt={project.image.alt}
+                  width={800}
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                  data-i18n-attr-alt={`projects.cards.${index}.image.alt`}
+                />
+              ) : (
+                <img
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                  data-i18n-attr-alt={`projects.cards.${index}.image.alt`}
+                />
+              )}
             </button>
+            {project.draft && (
+              <span class={`absolute left-0 top-0 bg-void/90 px-2 py-1 ${micro} text-gold`}>
+                <span data-i18n="projects.inProgress">Unreleased</span>
+              </span>
+            )}
           </div>
-        </div>
-      </article>
-    ))}
+          <div class="flex flex-1 flex-col justify-between py-1 max-sm:pt-4">
+            <div class="space-y-2">
+              <div class="flex items-baseline gap-2">
+                <span class={`${micro} text-metal`}>prod.{String(index + 1).padStart(2, '0')}</span>
+                <h3 class="font-display text-lg uppercase tracking-wide text-star" data-i18n={`projects.cards.${index}.name`}>{project.name}</h3>
+              </div>
+              <p class={`${micro} text-cyan`} data-i18n={`projects.cards.${index}.role`}>{project.role}</p>
+              <p class="text-sm leading-relaxed text-metal" data-i18n={`projects.cards.${index}.summary`}>{project.summary}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <span class={`${micro} text-metal`} data-i18n="projects.stackLabel">stack:</span>
+                <ul class="flex flex-wrap gap-1.5">
+                  {project.technologies.map((tech) => (
+                    <li class="border border-metal/30 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-metal">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2 border-t border-metal/20 pt-3">
+              {!isPlaceholderUrl(project.githubUrl) && (
+                <a
+                  href={project.githubUrl}
+                  class="inline-flex items-center gap-1.5 border border-metal/40 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide text-star transition-colors hover:border-cyan hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <GitHub />
+                  <span data-i18n="projects.buttons.github">GitHub</span>
+                </a>
+              )}
+              {!isPlaceholderUrl(project.liveUrl) && (
+                <a
+                  href={project.liveUrl}
+                  class="inline-flex items-center gap-1.5 border border-metal/40 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide text-star transition-colors hover:border-cyan hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <ExternalLink />
+                  <span data-i18n="projects.buttons.liveDemo">Run it</span>
+                </a>
+              )}
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 border border-cyan px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-cyan transition-colors hover:bg-cyan hover:text-void focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+                data-project-modal-open
+                data-project-index={index}
+                data-project-image-src={modalImageSrc}
+              >
+                <span data-i18n="projects.buttons.info">info</span>
+                <ScrollText />
+              </button>
+            </div>
+          </div>
+        </article>
+        );
+      })}
+    </div>
   </div>
 
   <div
     id="project-modal"
     class="fixed inset-0 z-[80] hidden flex items-center justify-center bg-black/60 p-4 overflow-y-auto m-0"
-    style="margin: 0;"
     role="dialog"
     aria-modal="true"
     aria-labelledby="project-modal-title"
   >
-    <div class="w-full max-w-xl rounded-lg border border-slate-700 bg-slate-950 p-6 text-sm text-slate-100 shadow-xl max-h-[90vh] overflow-y-auto">
-      <header class="flex items-start justify-between gap-4">
+    <div
+      id="project-modal-panel"
+      tabindex="-1"
+      class="w-full max-w-xl border border-metal/40 bg-void p-6 text-sm text-star max-h-[90vh] overflow-y-auto"
+    >
+      <header class="flex items-start justify-between gap-4 border-b border-metal/25 pb-4">
         <div>
-          <h2 id="project-modal-title" class="text-lg font-semibold"></h2>
-          <p class="mt-1 text-xs text-slate-400">Detailed project case study</p>
+          <div class="flex items-center gap-2">
+            <h2 id="project-modal-title" class="font-display text-lg uppercase tracking-wide text-star"></h2>
+            <span
+              id="project-modal-badge"
+              class={`hidden border border-gold/50 px-1.5 py-0.5 ${micro} text-gold`}
+              data-i18n="projects.inProgress"
+            >Unreleased</span>
+          </div>
+          <p class={`mt-1 ${micro} text-metal`} data-i18n="projects.modal.subtitle">info screen</p>
+          <p
+            id="project-modal-note"
+            class="mt-1 hidden font-mono text-[11px] text-gold/80"
+            data-i18n="demo.wipNote"
+          >{demo.wipNote}</p>
         </div>
         <button
           type="button"
-          class="rounded-full border border-slate-700 p-1 text-slate-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          class="border border-metal/40 p-1.5 text-metal transition-colors hover:border-cyan hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
           data-project-modal-close
           aria-label="Close details"
+          data-i18n-attr-aria-label="projects.modal.closeAria"
         >
           <Close />
         </button>
       </header>
-      <div class="mt-4 space-y-4 text-slate-200">
-        <div class="mb-2 hidden overflow-hidden rounded-lg border border-slate-800 bg-slate-900/60" id="project-modal-image-wrapper">
-          <img id="project-modal-image" src="" alt="" class="w-full object-cover" loading="lazy" />
+      <div class="mt-4 space-y-4 text-star">
+        <div class="mb-2 hidden overflow-hidden border border-metal/25 bg-metal/10" id="project-modal-image-wrapper">
+          <button
+            type="button"
+            id="project-modal-image-zoom"
+            class="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-inset"
+            data-project-zoom
+            aria-label="Enlarge image"
+            data-i18n-attr-aria-label="projects.zoomImage"
+          >
+            <img id="project-modal-image" alt="" class="w-full object-cover" loading="lazy" />
+          </button>
         </div>
         <div>
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.problem}</h3>
-          <p id="project-modal-problem" class="mt-1 text-slate-300"></p>
+          <h3 class={`${micro} text-cyan`} data-i18n="projects.caseStudyStructure.problem">{caseStudyStructure.problem}</h3>
+          <p id="project-modal-problem" class="mt-1 text-star"></p>
         </div>
-        <div class="pt-3 border-t border-slate-800">
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.requirements}</h3>
-          <p id="project-modal-requirements" class="mt-1 text-slate-300"></p>
+        <div class="pt-3 border-t border-metal/20">
+          <h3 class={`${micro} text-cyan`} data-i18n="projects.caseStudyStructure.decisions">{caseStudyStructure.decisions}</h3>
+          <p id="project-modal-decisions" class="mt-1 text-star"></p>
         </div>
-        <div class="pt-3 border-t border-slate-800">
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.decisions}</h3>
-          <p id="project-modal-decisions" class="mt-1 text-slate-300"></p>
+        <div class="pt-3 border-t border-metal/20">
+          <h3 class={`${micro} text-cyan`} data-i18n="projects.caseStudyStructure.schema">{caseStudyStructure.schema}</h3>
+          <div id="project-modal-schema" class="mt-2"></div>
         </div>
-        <div class="pt-3 border-t border-slate-800">
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.technologies}</h3>
-          <p id="project-modal-technologies" class="mt-1 text-slate-300"></p>
-        </div>
-        <div class="pt-3 border-t border-slate-800">
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.approach}</h3>
-          <p id="project-modal-approach" class="mt-1 text-slate-300"></p>
-        </div>
-        <div class="pt-3 border-t border-slate-800">
-          <h3 class="text-sm font-semibold tracking-wide text-sky-300 uppercase">{caseStudyStructure.results}</h3>
-          <p id="project-modal-results" class="mt-1 text-slate-300"></p>
+        <div class="pt-3 border-t border-metal/20">
+          <h3 class={`${micro} text-cyan`} data-i18n="projects.caseStudyStructure.results">{caseStudyStructure.results}</h3>
+          <p id="project-modal-results" class="mt-1 text-star"></p>
         </div>
       </div>
     </div>
   </div>
 
-  <script is:inline>
-    const modal = document.getElementById('project-modal');
-    const titleEl = document.getElementById('project-modal-title');
-    const imageEl = document.getElementById('project-modal-image');
-    const imageWrapper = document.getElementById('project-modal-image-wrapper');
-    const fields = {
-      problem: document.getElementById('project-modal-problem'),
-      requirements: document.getElementById('project-modal-requirements'),
-      decisions: document.getElementById('project-modal-decisions'),
-      technologies: document.getElementById('project-modal-technologies'),
-      approach: document.getElementById('project-modal-approach'),
-      results: document.getElementById('project-modal-results'),
-    };
+  <div
+    id="project-lightbox"
+    class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-void/95 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Enlarged image"
+    data-i18n-attr-aria-label="projects.zoomImage"
+  >
+    <img id="project-lightbox-image" alt="" class="max-h-[90vh] max-w-full object-contain" />
+    <button
+      type="button"
+      id="project-lightbox-close"
+      class="absolute right-4 top-4 border border-metal/40 p-1.5 text-metal transition-colors hover:border-cyan hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+      aria-label="Close image"
+      data-i18n-attr-aria-label="projects.zoomCloseAria"
+    >
+      <Close />
+    </button>
+  </div>
 
-    let lastTrigger = null;
-
-    function openModal(button) {
-      if (!modal || !titleEl) return;
-      lastTrigger = button;
-      titleEl.textContent = button.dataset.projectName || '';
-      if (imageEl && imageWrapper) {
-        const src = button.dataset.projectImageSrc || '';
-        imageEl.src = src;
-        imageEl.alt = button.dataset.projectImageAlt || '';
-        imageWrapper.classList.toggle('hidden', !src);
-      }
-      fields.problem.textContent = button.dataset.projectProblem || '';
-      fields.requirements.textContent = button.dataset.projectRequirements || '';
-      fields.decisions.textContent = button.dataset.projectDecisions || '';
-      fields.technologies.textContent = button.dataset.projectTechnologies || '';
-      fields.approach.textContent = button.dataset.projectApproach || '';
-      fields.results.textContent = button.dataset.projectResults || '';
-      modal.classList.remove('hidden');
-      modal.focus?.();
-    }
-
-    function closeModal() {
-      if (!modal) return;
-      modal.classList.add('hidden');
-      if (lastTrigger && typeof lastTrigger.focus === 'function') {
-        lastTrigger.focus();
-      }
-    }
-
-    modal?.addEventListener('click', (event) => {
-      if (event.target === modal) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !modal?.classList.contains('hidden')) {
-        closeModal();
-      }
-    });
-
-    document.querySelectorAll('[data-project-modal-open]').forEach((btn) => {
-      btn.addEventListener('click', () => openModal(btn));
-    });
-
-    document.querySelectorAll('[data-project-modal-close]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal());
-    });
-
-    // Handle Enter key on project cards to focus and activate first button
-    document.querySelectorAll('[data-project-card]').forEach((card) => {
-      card.addEventListener('keydown', (event) => {
-        // Only handle if the card itself is focused (not a child element)
-        if (event.key === 'Enter' && event.target === card) {
-          event.preventDefault();
-          const firstButton = card.querySelector('button, a');
-          if (firstButton) {
-            // Focus first, then click to activate
-            if (typeof firstButton.focus === 'function') {
-              firstButton.focus();
-            }
-            if (typeof firstButton.click === 'function') {
-              firstButton.click();
-            }
-          }
-        }
-      });
-    });
+  <script>
+    import { initProjectOverlays } from '../../scripts/projectOverlays';
+    initProjectOverlays();
   </script>
 </section>

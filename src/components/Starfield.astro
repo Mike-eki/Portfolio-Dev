@@ -1,0 +1,162 @@
+<canvas
+  id="starfield"
+  class="pointer-events-none fixed inset-0 -z-10 h-full w-full"
+  aria-hidden="true"></canvas>
+
+<script>
+  // The demo's backdrop: three parallax star layers drifting through the void.
+  // Any keypress or fast scroll feeds a speed boost that decays back to drift —
+  // the site visibly reacts to being operated.
+  const canvas = document.getElementById('starfield') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && ctx) {
+    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    const COLORS = [
+      { c: '#e8ecf4', w: 0.72 },
+      { c: '#8f9bb3', w: 0.12 },
+      { c: '#7df0d4', w: 0.09 },
+      { c: '#f5d76e', w: 0.07 },
+    ];
+    const LAYERS = [
+      { count: 90, speed: 5, size: 1.0, alpha: 0.35 },
+      { count: 55, speed: 13, size: 1.4, alpha: 0.6 },
+      { count: 25, speed: 24, size: 2.0, alpha: 0.95 },
+    ];
+
+    interface Star { x: number; y: number; layer: number; color: string; phase: number; twinkle: number; }
+    interface Comet { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; }
+
+    let stars: Star[] = [];
+    let comets: Comet[] = [];
+    let w = 0, h = 0, boost = 0, lastY = window.scrollY, running = false, raf = 0;
+
+    const pickColor = () => {
+      let r = Math.random();
+      for (const { c, w: weight } of COLORS) {
+        if ((r -= weight) <= 0) return c;
+      }
+      return COLORS[0].c;
+    };
+
+    function seed() {
+      stars = [];
+      LAYERS.forEach((layer, li) => {
+        for (let i = 0; i < layer.count; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            layer: li,
+            color: pickColor(),
+            phase: Math.random() * Math.PI * 2,
+            twinkle: 0.6 + Math.random() * 1.8,
+          });
+        }
+      });
+    }
+
+    function resize() {
+      w = canvas!.width = Math.floor(window.innerWidth * DPR);
+      h = canvas!.height = Math.floor(window.innerHeight * DPR);
+      canvas!.style.width = `${window.innerWidth}px`;
+      canvas!.style.height = `${window.innerHeight}px`;
+      seed();
+      if (reducedMotion.matches) paint(0);
+    }
+
+    function paint(t: number) {
+      ctx!.clearRect(0, 0, w, h);
+      const speedMul = 1 + boost;
+      for (const s of stars) {
+        const layer = LAYERS[s.layer];
+        s.x -= layer.speed * speedMul * DPR * 0.016;
+        s.y += layer.speed * speedMul * DPR * 0.005;
+        if (s.x < -4) { s.x = w + 4; s.y = Math.random() * h; }
+        if (s.y > h + 4) { s.y = -4; s.x = Math.random() * w; }
+        const tw = 0.7 + 0.3 * Math.sin(t * 0.001 * s.twinkle + s.phase);
+        ctx!.globalAlpha = layer.alpha * tw;
+        ctx!.fillStyle = s.color;
+        const size = layer.size * DPR;
+        ctx!.fillRect(s.x, s.y, size, size);
+      }
+      ctx!.globalAlpha = 1;
+      for (const c of comets) {
+        c.x += c.vx * speedMul * DPR;
+        c.y += c.vy * speedMul * DPR;
+        c.life++;
+        const fade = 1 - c.life / c.maxLife;
+        if (fade <= 0) continue;
+        const len = 90 * DPR;
+        const grad = ctx!.createLinearGradient(c.x, c.y, c.x - c.vx * len / 30, c.y - c.vy * len / 30);
+        grad.addColorStop(0, `rgba(125, 240, 212, ${0.9 * fade})`);
+        grad.addColorStop(1, 'rgba(125, 240, 212, 0)');
+        ctx!.strokeStyle = grad;
+        ctx!.lineWidth = 1.5 * DPR;
+        ctx!.beginPath();
+        ctx!.moveTo(c.x, c.y);
+        ctx!.lineTo(c.x - c.vx * len / 30, c.y - c.vy * len / 30);
+        ctx!.stroke();
+      }
+      comets = comets.filter((c) => c.life < c.maxLife);
+    }
+
+    let lastT = 0;
+    let cometTimer = 0;
+    function loop(t: number) {
+      const dt = Math.min((t - lastT) / 16.7, 4) || 1;
+      lastT = t;
+      boost *= Math.pow(0.965, dt);
+      cometTimer -= dt;
+      if (cometTimer <= 0) {
+        comets.push({
+          x: Math.random() * w * 0.8 + w * 0.2,
+          y: Math.random() * h * 0.5,
+          vx: -(2.2 + Math.random() * 2.5),
+          vy: 0.8 + Math.random() * 0.8,
+          life: 0,
+          maxLife: 55 + Math.random() * 30,
+        });
+        cometTimer = 480 + Math.random() * 600; // ~8-18s between comets
+      }
+      paint(t);
+      if (running) raf = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (running || reducedMotion.matches) return;
+      running = true;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    document.addEventListener('keydown', () => {
+      boost = Math.min(boost + 1.4, 7);
+    });
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      boost = Math.min(boost + Math.abs(y - lastY) * 0.012, 5);
+      lastY = y;
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    window.addEventListener('resize', resize);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) { stop(); paint(0); }
+      else start();
+    });
+
+    resize();
+    if (reducedMotion.matches) paint(0);
+    else start();
+  }
+</script>

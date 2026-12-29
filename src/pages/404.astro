@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 – Not found" description="Page not found · Página no encontrada">
+  <main id="main-content" tabindex="-1" class="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan">disk error</p>
+    <p
+      class="mt-3 font-display text-7xl uppercase text-star sm:text-8xl"
+      style="text-shadow: 0 0 36px rgb(125 240 212 / 0.22);"
+    >
+      404
+    </p>
+    <p class="mt-4 font-mono text-sm uppercase tracking-[0.14em] text-metal">Page not found · Página no encontrada</p>
+    <a
+      href={`${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`}
+      class="mt-8 border border-cyan px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan no-underline transition-colors hover:bg-cyan hover:text-void hover:no-underline"
+    >
+      Reboot · Reiniciar
+    </a>
+  </main>
+</BaseLayout>

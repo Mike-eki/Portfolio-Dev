@@ -1,57 +1,82 @@
-export const es = {
+import type { EnDict } from './en';
+
+export const es: EnDict = {
   common: {
-    siteTitle: 'Portafolio – Desarrollador Fullstack',
+    siteTitle: 'Miqueas Moreno, Desarrollador Fullstack',
+    skipToContent: 'Saltar al contenido',
   },
   nav: {
     items: [
-      { id: 'hero', label: 'Inicio' },
-      { id: 'projects', label: 'Proyectos' },
+      { id: 'hero', label: 'Intro' },
+      { id: 'coder', label: 'Coder' },
+      { id: 'projects', label: 'Producciones' },
       { id: 'contact', label: 'Contacto' },
     ],
+    ariaTop: 'Volver arriba',
+    ariaLang: 'Cambiar a inglés',
   },
   hero: {
-    eyebrow: 'Desarrollador Fullstack',
-    title: 'Miqueas Moreno', // TODO: reemplaza "Tu Nombre" con tu nombre real
+    title: 'Desarrollador Fullstack',
+    tagline: 'todo por Miqueas Moreno',
     subtitle:
-      'De donde soy, que he hecho, que estoy haciendo ahora y a que estoy apuntando en el futuro.',
-    ctaContact: 'Contactar',
+      'Construyo productos web de punta a punta: backend, frontend y los detalles que la gente sí nota.',
+    ctaContact: 'Contáctame',
+    portraitAlt: 'Retrato de Miqueas Moreno',
+  },
+  demo: {
+    bootline: 'ejecutando miqueas.intro',
+    greeting:
+      'SALUDOS A CODERS + RECRUITERS + CLIENTES + CURIOSOS ++ ESTA PÁGINA SE MANEJA CON TECLADO ++ J/K PARA MOVERTE · L PARA ENGLISH · CTRL+K PARA COMANDOS ++ NINGÚN TRACKER FUE DAÑADO ++ ',
+    greetingTouch:
+      'SALUDOS A CODERS + RECRUITERS + CLIENTES + CURIOSOS ++ DESLIZA · TOCA · EXPLORA ++ NINGÚN TRACKER FUE DAÑADO ++ ',
+    greetinx:
+      'GREETINX PARA · LOS PACIENTES · LOS CURIOSOS · LOS QUE PULSARON UNA TECLA · Y PARA TI · ',
+    greetinxTouch:
+      'GREETINX PARA · LOS PACIENTES · LOS CURIOSOS · LOS QUE SCROLLEARON · Y PARA TI · ',
+    parts: {
+      coder: 'Parte 01 · El Coder',
+      productions: 'Parte 02 · Las Producciones',
+      contact: 'Parte 03 · Contacto',
+    },
+    maker: 'el autor · argentina',
+    unreleased: 'Sin estrenar',
+    wipNote: 'aún en la sala de código de la party',
+    channel: 'Canal',
+    handle: 'Handle',
+    status: 'Estado',
+    statusOnline: 'En línea',
+    statusSoon: 'Pronto',
+    actions: 'Acciones',
+    endLine: 'FIN DE LA DEMO',
   },
   keyboardGuide: {
-    title: 'Navegación por Teclado',
+    title: 'Controles',
+    intro: 'Este sitio se maneja con teclado. Pruébalas:',
+    openAria: 'Mostrar los controles',
+    closeAria: 'Cerrar los controles',
+    or: 'o',
     shortcuts: [
-      { keys: ['↑', '↓', '←', '→'], description: 'Navegar elementos' },
-      { keys: ['Tab'], description: 'Inputs de formulario' },
-      { keys: ['1-9'], description: 'Ir a sección' },
+      { keys: ['J', 'K'], description: 'Navegar elementos' },
+      { keys: ['1-4'], description: 'Ir a sección' },
       { keys: ['L'], description: 'Cambiar idioma' },
+      { keys: ['Ctrl+K', '/'], description: 'Paleta de comandos' },
       { keys: ['Enter'], description: 'Activar' },
       { keys: ['Esc'], description: 'Cerrar' },
+      { keys: ['H'], description: 'Mostrar controles' },
     ],
   },
   about: {
-    heading: 'Informacin personal',
-    nameLabel: 'Nombre',
-    roleLabel: 'Rol',
-    name: 'Tu nombre completo aqu', // TODO: reemplazar con tu nombre real
-    role: 'Desarrollador Fullstack',
+    heading: 'sobre el coder',
     summary:
-      'Ingeniero fullstack enfocado en construir sistemas robustos y mantenibles de punta a punta  desde la arquitectura y las APIs hasta interfaces cuidadas.',
-    principlesTitle: 'Cmo trabajo',
+      'Me gusta llevar un producto completo, desde cómo se guardan los datos hasta cómo se siente al usarlo.',
+    principlesTitle: 'Cómo trabajo',
     principles: [
-      'Mentalidad orientada al problema: entender la necesidad real antes de elegir herramientas.',
-      'Equilibrio entre pragmatismo y calidad: entregar valor rpido sin comprometer la mantenibilidad.',
-      'Slidos fundamentos: separacin de responsabilidades, interfaces claras y cdigo defensivo.',
+      'Primero el problema, después las herramientas, nunca al revés.',
+      'Entregar rápido sin escribir código que luego dé miedo tocar.',
+      'Aburrido donde importa: límites claros, interfaces limpias, nada de magia.',
     ],
   },
   contactInfo: {
-    heading: 'Informaci�n de contacto',
-    emailLabel: 'Correo electr�nico',
-    emailValue: 'correo-test@ejemplo.com', // TODO
-    linkedinLabel: 'LinkedIn',
-    linkedinUrl: 'https://www.linkedin.com/in/tu-perfil', // TODO
-    githubLabel: 'GitHub',
-    githubUrl: 'https://github.com/tu-usuario', // TODO
-    otherHeading: 'Otras plataformas',
-    otherItems: ['A�ade enlaces a tu portafolio, comunidades o charlas aqu�.'],
     tooltipEmail: 'Haz clic para copiar el email',
     tooltipLinkedIn: 'Ver perfil',
     tooltipGitHub: 'Ver repositorios',
@@ -59,113 +84,133 @@ export const es = {
     failed: 'Error',
     viewProfile: 'Ver perfil profesional',
     viewRepositories: 'Explorar repositorios y contribuciones',
-    connectText: 'Elige tu forma preferida de contactar',
+    connectText: 'Elige un canal y saluda.',
+    reveal: 'Mostrar correo',
+    copy: 'Copiar',
+    copyAria: 'Copiar el correo al portapapeles',
+    pending: 'Pronto',
+    writeEmail: 'Escribir correo',
+    emailAria: 'Copiar el correo electrónico',
   },
   projects: {
-    heading: 'Proyectos',
+    heading: 'Las producciones',
     intro:
-      'Una seleccin de proyectos que muestran cmo diseo, implemento y entrego soluciones listas para produccin.',
+      'Cosas que he construido o estoy construyendo, cada una con sus notas. Lo marcado SIN ESTRENAR sigue en el taller.',
     cards: [
       {
-        id: 'proj-1',
-        name: 'Proyecto Uno',
-        role: 'Desarrollador Fullstack',
+        id: 'portfolio-dev',
+        name: 'Portfolio-Dev',
+        role: 'Diseño, código y copy',
         summary:
-          'Descripcin breve del proyecto, el tipo de usuarios y el principal valor que aporta.',
+          'La página que estás viendo: un portafolio estático, manejable por teclado, bilingüe y sin trackers.',
         technologies: ['Astro', 'TypeScript', 'Tailwind CSS'],
-        githubUrl: 'https://github.com/tu-usuario/proyecto-uno', // TODO
-        liveUrl: 'https://ejemplo.com/proyecto-uno', // TODO
+        githubUrl: 'https://github.com/mike-eki/Portfolio-Dev',
+        liveUrl: 'https://mike-eki.github.io',
         image: {
-          src: 'images/projects/proyecto-uno-thumb.jpg', // TODO
-          alt: 'Captura de pantalla de la interfaz de Proyecto Uno',
+          src: 'images/projects/portfolio-dev-thumb.png',
+          alt: 'Ilustración de la pantalla de intro de este sitio',
         },
         caseStudy: {
           problem:
-            'Descripcin corta del problema principal que resuelve el proyecto para usuarios o negocio.',
-          requirements:
-            'Requisitos funcionales y no funcionales clave, incluyendo rendimiento, accesibilidad y restricciones.',
+            'La mayoría de portafolios de desarrolladores se ven igual: mismo hero, mismo grid de tarjetas, mismo pie. Quería que el propio sitio fuera la prueba de trabajo: estático y rápido, navegable por teclado al completo, bilingüe sin duplicar rutas y honesto con el contenido que aún no está listo.',
           decisions:
-            'Decisiones tcnicas y de diseo importantes, los trade-offs y por qu se eligieron.',
-          technologies:
-            'Motivos por los que este stack (Astro, TypeScript, Tailwind, etc.) encaja con los objetivos del proyecto.',
-          approach:
-            'Descripcin general de la arquitectura, responsabilidades de los componentes principales y flujo de datos.',
+            'TypeScript plano en lugar de un runtime de framework, así la página carga unos pocos KB de JS. Astro para el HTML estático, Tailwind para los tokens, APIs del DOM para el teclado y el idioma. Una sola capa genérica, los atributos data-i18n, traduce cada elemento sin código por idioma. Los canales pendientes se muestran como «pronto», nunca enlaces falsos.',
           results:
-            'Impacto medible u observable: mejoras de rendimiento, feedback de usuarios, mantenibilidad o confiabilidad.',
+            'Lo tienes delante. Pulsa J, K, L o Ctrl+K y la interfaz responde.',
+          schema: [['en / es dict', 'data-i18n', 'dom']],
         },
       },
       {
-        id: 'proj-2',
-        name: 'Proyecto Dos',
-        role: 'Backend y diseo de APIs',
-        summary:
-          'Otro ejemplo centrado en diseo de APIs, rendimiento o integraciones.',
-        technologies: ['Node.js', 'PostgreSQL'],
-        githubUrl: 'https://github.com/tu-usuario/proyecto-dos', // TODO
-        liveUrl: '',
+        id: 'cam-cursos',
+        name: 'CAM Cursos',
+        role: 'Sitio frontend',
+        summary: 'Sitio web de cursos e instituto para CAM, construido con Astro.',
+        technologies: ['Astro', 'TypeScript'],
+        githubUrl: 'https://github.com/mike-eki/CAM-Cursos-Web',
+        draft: true,
         image: {
-          src: 'images/projects/proyecto-dos-thumb.jpg', // TODO
-          alt: 'Diagrama o panel relacionado con el backend y APIs de Proyecto Dos',
+          src: 'images/projects/cam-cursos-thumb.png',
+          alt: 'Ilustración de CAM Cursos: un panel con filas de cursos apiladas',
         },
-        caseStudy: {
-          problem:
-            'Problema de backend o APIs, como cuellos de botella de rendimiento, integraciones poco confiables o escalado.',
-          requirements:
-            'Requisitos de rendimiento, latencia, confiabilidad e integraciones que guiaron el diseo del sistema.',
-          decisions:
-            'Decisiones clave sobre modelos de datos, contratos de APIs, gestin de errores y observabilidad.',
-          technologies:
-            'Razones para usar Node.js, PostgreSQL y cualquier otra tecnologa o infraestructura relacionada.',
-          approach:
-            'Cmo se estructur la solucin: capas, patrones y cmo se probaron y desplegaron los cambios.',
-          results:
-            'Mejoras concretas como tiempos de respuesta menores, menos incidencias o entrega ms rpida de funcionalidades.',
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
+      },
+      {
+        id: 'educativa-downloader',
+        name: 'Educativa Downloader',
+        role: 'Script de automatización',
+        summary:
+          'Un script de automatización que descarga proyectos de estudiantes de la plataforma web Educativa y los descomprime.',
+        technologies: ['Python', 'Selenium'],
+        githubUrl: 'https://github.com/mike-eki/Auto-Download-EcuativaProjects',
+        draft: true,
+        image: {
+          src: 'images/projects/educativa-downloader-thumb.png',
+          alt: 'Ilustración de Educativa Downloader: una flecha que deja archivos en una bandeja',
         },
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
+      },
+      {
+        id: 'loan-api',
+        name: 'LoanAPI',
+        role: 'API de backend',
+        summary: 'Una Web API de backend para préstamos, escrita en C# con ASP.NET.',
+        technologies: ['C#', 'ASP.NET', 'Entity Framework'],
+        githubUrl: 'https://github.com/mike-eki/LoanAPI',
+        draft: true,
+        image: {
+          src: 'images/projects/loan-api-thumb.png',
+          alt: 'Ilustración de LoanAPI: una grilla de datos tipo libro contable',
+        },
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
       },
     ],
+    buttons: {
+      github: 'GitHub',
+      liveDemo: 'Ejecutar',
+      info: 'info',
+    },
+    zoomImage: 'Ampliar imagen',
+    zoomCloseAria: 'Cerrar imagen',
+    inProgress: 'Sin estrenar',
+    stackLabel: 'stack:',
+    modal: {
+      subtitle: 'pantalla de info',
+      closeAria: 'Cerrar detalles',
+      pendingSection:
+        'Aún en la sala de código de la party. Esta sección llega con el proyecto real.',
+    },
     caseStudyStructure: {
-      problem: 'Problema o desafo',
-      requirements: 'Requisitos y restricciones',
-      decisions: 'Decisiones tcnicas y de diseo',
-      technologies: 'Tecnologas y por qu se eligieron',
-      approach: 'Enfoque de solucin',
+      problem: 'El problema',
+      decisions: 'Cómo está construido',
+      schema: 'Diagrama',
       results: 'Resultados e impacto',
     },
-  },
-  // se omite la seccin de experiencia en la interfaz para mantener el foco en los proyectos
-  experience: {
-    heading: 'Experiencia',
-    intro:
-      'Experiencia que ha moldeado cmo diseño sistemas, colaboro con equipos y entrego software confiable.',
-    items: [
-      {
-        id: 'exp-1',
-        role: 'Ingeniero de software / Fullstack',
-        company: 'Tu empresa o proyecto', // TODO
-        period: 'AAAA  AAAA', // TODO
-        summary:
-          'Descripcin corta de tus responsabilidades, reas de responsabilidad y tipo de productos en los que has trabajado.',
-        highlights: [
-          'Diseo e implementacin de funcionalidades a travs de todo el stack (frontend, backend, datos).',
-          'Mejoras de rendimiento, observabilidad o confiabilidad en sistemas existentes.',
-        ],
-      },
-    ],
   },
   contactSection: {
     heading: 'Contacto',
     intro:
-      'Si te interesa colaborar, contratar o comentar un proyecto, usa el formulario o escribe directamente por correo.',
-    visualHint: 'Construyamos algo genial juntos',
-    form: {
-      nameLabel: 'Nombre',
-      emailLabel: 'Correo electrnico',
-      messageLabel: 'Mensaje',
-      submitLabel: 'Abrir cliente de correo',
-      helperText:
-        'Este formulario no almacena datos. Abre tu cliente de correo para que mantengas el control de lo que envas.',
-    },
+      'Si quieres trabajar conmigo, tienes una pregunta o solo vienes a saludar, elige un canal.',
+  },
+  palette: {
+    triggerAria: 'Abrir la paleta de comandos',
+    title: 'Paleta de comandos',
+    placeholder: 'Escribe un comando…',
+    empty: 'No hay comandos coincidentes',
+    goToPrefix: 'Ir a',
+    toggleLang: 'Cambiar idioma (ES/EN)',
+    copyEmail: 'Copiar correo electrónico',
+    writeEmail: 'Escribir correo',
+    openGitHub: 'Abrir perfil de GitHub',
+    openLinkedIn: 'Abrir perfil de LinkedIn',
+    toggleGuide: 'Mostrar u ocultar los controles',
+    hintNavigate: 'navegar',
+    hintRun: 'ejecutar',
+    hintClose: 'cerrar',
+  },
+  footer: {
+    built: 'Hecho con',
+    source: 'Código en GitHub',
+    noTracking: 'Ningún tracker fue dañado',
+    revision: 'v1.0 · primera publicación',
   },
 };
-
-export type EsDict = typeof es;

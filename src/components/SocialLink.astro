@@ -1,0 +1,55 @@
+---
+interface Props {
+  /** When set, renders an external <a>; otherwise a <button type="button">. */
+  href?: string;
+  /** English default aria-label (SSR). */
+  ariaLabel: string;
+  /** i18n dict path bound via data-i18n-attr-aria-label. */
+  ariaLabelKey?: string;
+  /** English default tooltip text (SSR). */
+  tooltip: string;
+  /** i18n dict path bound via data-i18n on the tooltip span. */
+  tooltipKey: string;
+  /** Optional id for the tooltip span (used by scripts). */
+  tooltipId?: string;
+  /** Extra attributes (id, data-*) are spread onto the anchor/button. */
+  [key: string]: unknown;
+}
+
+const { href, ariaLabel, ariaLabelKey, tooltip, tooltipKey, tooltipId, ...rest } = Astro.props as Props;
+
+const linkClass =
+  'inline-flex items-center justify-center w-11 h-11 border border-metal/40 text-metal hover:text-cyan hover:border-cyan transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-metal/40 disabled:hover:text-metal';
+---
+
+<div class="relative group">
+  {
+    href ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer noopener"
+        class={linkClass}
+        aria-label={ariaLabel}
+        data-i18n-attr-aria-label={ariaLabelKey}
+        {...rest}
+      >
+        <slot />
+      </a>
+    ) : (
+      <button
+        type="button"
+        class={linkClass}
+        aria-label={ariaLabel}
+        data-i18n-attr-aria-label={ariaLabelKey}
+        {...rest}
+      >
+        <slot />
+      </button>
+    )
+  }
+  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 border border-metal/40 bg-void font-mono text-[11px] uppercase tracking-wide text-star opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all whitespace-nowrap pointer-events-none" aria-live="polite">
+    <span id={tooltipId} data-i18n={tooltipKey}>{tooltip}</span>
+    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-metal/40"></div>
+  </div>
+</div>

@@ -3,9 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getDict, DEFAULT_LANG } from '../i18n/i18n';
 import Navigation from '../components/Navigation.astro';
 import KeyboardGuide from '../components/KeyboardGuide.astro';
+import Starfield from '../components/Starfield.astro';
+import Scroller from '../components/Scroller.astro';
 import HeroAbout from '../components/sections/HeroAbout.astro';
 import Projects from '../components/sections/Projects.astro';
 import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { site, isPlaceholderUrl, encodedEmail } from '../config/site';
 
 // Get all translations for client-side switching
 const translations = {
@@ -15,35 +20,53 @@ const translations = {
 
 const t = translations[DEFAULT_LANG];
 
-// Encode email for obfuscation (reverse + base64)
-const encodedEmail = btoa(t.contactInfo.emailValue.split('').reverse().join(''));
+const emailPending = isPlaceholderUrl(site.email);
 ---
 
 <BaseLayout lang={DEFAULT_LANG} title={t.common.siteTitle}>
-  <KeyboardGuide title={t.keyboardGuide.title} shortcuts={t.keyboardGuide.shortcuts} />
-  <Navigation items={t.nav.items} currentLang={DEFAULT_LANG} />
-  
-  <HeroAbout
-    hero={t.hero} 
-    about={t.about}
-    contactInfo={t.contactInfo}
+  <Starfield />
+  <KeyboardGuide title={t.keyboardGuide.title} intro={t.keyboardGuide.intro} shortcuts={t.keyboardGuide.shortcuts} />
+  <Navigation items={t.nav.items} currentLang={DEFAULT_LANG} title="MIQUEAS.INTRO" />
+
+  <main id="main-content" tabindex="-1">
+    <HeroAbout
+      hero={t.hero}
+      about={t.about}
+      demo={t.demo}
+      contactInfo={t.contactInfo}
+      githubUrl={site.githubUrl}
+      linkedinUrl={site.linkedinUrl}
+      encodedEmail={encodedEmail}
+      emailPending={emailPending}
+    />
+    <Projects
+      heading={t.projects.heading}
+      intro={t.projects.intro}
+      demo={t.demo}
+      cards={t.projects.cards}
+      caseStudyStructure={t.projects.caseStudyStructure}
+    />
+    <Scroller text={t.demo.greetinx} i18nKey="demo.greetinx" i18nKeyTouch="demo.greetinxTouch" />
+    <Contact
+      heading={t.contactSection.heading}
+      intro={t.contactSection.intro}
+      demo={t.demo}
+      encodedEmail={encodedEmail}
+      linkedinUrl={site.linkedinUrl}
+      githubUrl={site.githubUrl}
+      viewProfile={t.contactInfo.viewProfile}
+      viewRepositories={t.contactInfo.viewRepositories}
+      connectText={t.contactInfo.connectText}
+      writeEmailLabel={t.contactInfo.writeEmail}
+      emailPending={emailPending}
+    />
+  </main>
+  <Footer endLine={t.demo.endLine} />
+  <CommandPalette
     encodedEmail={encodedEmail}
-  />
-  <Projects
-    heading={t.projects.heading}
-    intro={t.projects.intro}
-    cards={t.projects.cards}
-    caseStudyStructure={t.projects.caseStudyStructure}
-  />
-  <Contact
-    heading={t.contactSection.heading}
-    intro={t.contactSection.intro}
-    email={t.contactInfo.emailValue}
-    linkedinUrl={t.contactInfo.linkedinUrl}
-    githubUrl={t.contactInfo.githubUrl}
-    viewProfile={t.contactInfo.viewProfile}
-    viewRepositories={t.contactInfo.viewRepositories}
-    connectText={t.contactInfo.connectText}
+    githubUrl={site.githubUrl}
+    linkedinUrl={site.linkedinUrl}
+    emailPending={emailPending}
   />
 </BaseLayout>
 
@@ -64,15 +87,13 @@ const encodedEmail = btoa(t.contactInfo.emailValue.split('').reverse().join(''))
     langSwitcher.initFromPreference();
     
     // Initialize keyboard navigation
-    const hasKeyboard = window.matchMedia('(pointer: fine)').matches;
+    // Primary pointer must be fine + hover-capable: excludes tablets/phones
+    // even with a mouse or keyboard attached (their primary is still touch).
+    const hasKeyboard = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
     
     if (hasKeyboard) {
       const cleanup = initKeyboardNavigation({
-        initialState: {
-          section: 'hero',
-          targetId: '',
-          lang: langSwitcher.getLang(),
-        },
+        initialState: { section: 'hero' },
         onLangChange: (newLang) => {
           langSwitcher.switchTo(newLang);
         },

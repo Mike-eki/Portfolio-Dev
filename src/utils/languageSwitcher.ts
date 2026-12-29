@@ -1,8 +1,10 @@
-import type { Lang } from '../i18n/i18n';
+import { DEFAULT_LANG, SUPPORTED_LANGS, type Lang, type Dict } from '../i18n/i18n';
+import { resolvePath } from '../i18n/current';
+import { withViewTransition } from './viewTransition';
 
-export interface Translations {
-  [key: string]: any;
-}
+export type Translations = Record<Lang, Dict>;
+
+const I18N_ATTRS = ['aria-label', 'title', 'alt', 'placeholder'] as const;
 
 /**
  * Language Switcher Utility
@@ -12,6 +14,7 @@ export class LanguageSwitcher {
   private currentLang: Lang;
   private translations: Translations;
   private onChangeCallbacks: ((lang: Lang) => void)[] = [];
+  private missingPaths = new Set<string>();
 
   constructor(initialLang: Lang, translations: Translations) {
     this.currentLang = initialLang;
@@ -33,29 +36,26 @@ export class LanguageSwitcher {
   }
 
   /**
-   * Switch to a new language
+   * Switch to a new language.
+   * Crossfades old → new via the View Transitions API when available;
+   * falls back to an instant swap under reduced-motion or older browsers.
    */
   switchTo(newLang: Lang): void {
     if (this.currentLang === newLang) return;
-    
+
     this.currentLang = newLang;
     const t = this.translations[newLang];
-    
-    // Update document metadata
-    this.updateDocumentMeta(t);
-    
-    // Update all content sections
-    this.updateNavigation(t);
-    this.updateKeyboardGuide(t);
-    this.updateHero(t);
-    this.updateProjects(t);
-    this.updateContact(t);
-    this.updateLangButton();
-    
-    // Save preference
+
+    const apply = () => {
+      document.documentElement.lang = newLang;
+      document.title = t.common.siteTitle;
+      this.applyTranslations(t);
+      this.updateLangButton();
+    };
+
+    withViewTransition(apply);
+
     localStorage.setItem('preferredLang', newLang);
-    
-    // Trigger callbacks
     this.onChangeCallbacks.forEach(cb => cb(newLang));
   }
 
@@ -63,133 +63,80 @@ export class LanguageSwitcher {
    * Toggle between available languages
    */
   toggle(): void {
-    const newLang: Lang = this.currentLang === 'en' ? 'es' : 'en';
-    this.switchTo(newLang);
+    this.switchTo(this.currentLang === 'en' ? 'es' : 'en');
   }
 
   /**
-   * Initialize from saved preference or browser language
+   * Initialize from saved preference or the browser's language preference list
    */
   initFromPreference(): void {
     const savedLang = localStorage.getItem('preferredLang') as Lang;
-    const browserLang = navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en';
-    const initialLang = savedLang || browserLang;
-    
+    const initialLang = savedLang || this.detectBrowserLang();
+
     if (initialLang !== this.currentLang) {
       this.switchTo(initialLang);
     }
   }
 
-  // Private update methods
-  
-  private updateDocumentMeta(t: any): void {
-    document.documentElement.lang = this.currentLang;
-    document.title = t.common.siteTitle;
+  /**
+   * First supported base subtag in navigator.languages, else DEFAULT_LANG
+   */
+  private detectBrowserLang(): Lang {
+    const candidates =
+      navigator.languages && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language];
+
+    for (const tag of candidates) {
+      if (!tag) continue;
+      const base = tag.toLowerCase().split('-')[0];
+      const match = SUPPORTED_LANGS.find(lang => lang === base);
+      if (match) return match;
+    }
+
+    return DEFAULT_LANG;
   }
 
-  private updateNavigation(t: any): void {
-    const navLinks = document.querySelectorAll('[data-nav-link]');
-    t.nav.items.forEach((item: any, index: number) => {
-      const link = navLinks[index];
-      if (link) {
-        const labelSpan = link.querySelector('span:last-child');
-        if (labelSpan) labelSpan.textContent = item.label;
-      }
+  /**
+   * Resolve a dotted path in the active dict; warn once on missing/non-string
+   */
+  private resolve(t: Dict, path: string): string | undefined {
+    const value = resolvePath(t, path);
+    if (typeof value === 'string') return value;
+    if (!this.missingPaths.has(path)) {
+      this.missingPaths.add(path);
+      console.warn(`[i18n] Missing translation path: ${path}`);
+    }
+    return undefined;
+  }
+
+  /**
+   * Apply the active dict to all data-i18n / data-i18n-attr-* bindings
+   */
+  private applyTranslations(t: Dict): void {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const path = el.getAttribute('data-i18n');
+      if (!path) return;
+      const value = this.resolve(t, path);
+      if (value !== undefined) el.textContent = value;
     });
-  }
 
-  private updateKeyboardGuide(t: any): void {
-    const titleSpan = document.querySelector('#keyboard-guide-banner .text-sky-400 span:last-child');
-    if (titleSpan) titleSpan.textContent = t.keyboardGuide.title;
-    
-    const shortcuts = document.querySelectorAll('#keyboard-guide-banner [class*="text-[10px]"]');
-    t.keyboardGuide.shortcuts.forEach((shortcut: any, index: number) => {
-      if (shortcuts[index]) {
-        shortcuts[index].textContent = shortcut.description;
-      }
-    });
-  }
-
-  private updateHero(t: any): void {
-    const eyebrow = document.querySelector('.text-sm.uppercase.tracking-\\[0\\.2em\\]');
-    if (eyebrow) eyebrow.textContent = t.hero.eyebrow;
-    
-    const title = document.querySelector('h1');
-    if (title) title.textContent = t.hero.title;
-    
-    const subtitle = document.querySelector('section#hero .max-w-xl');
-    if (subtitle) subtitle.textContent = t.hero.subtitle;
-    
-    const ctaSpan = document.querySelector('#hero-cta span');
-    if (ctaSpan) ctaSpan.textContent = t.hero.ctaContact;
-  }
-
-  private updateProjects(t: any): void {
-    const heading = document.querySelector('#projects h2');
-    if (heading) heading.textContent = t.projects.heading;
-    
-    const intro = document.querySelector('#projects .max-w-2xl');
-    if (intro) intro.textContent = t.projects.intro;
-    
-    // Update project cards
-    const projectCards = document.querySelectorAll('[data-project-card]');
-    t.projects.cards.forEach((project: any, index: number) => {
-      const card = projectCards[index];
-      if (!card) return;
-      
-      const cardTitle = card.querySelector('h3');
-      if (cardTitle) cardTitle.textContent = project.name;
-      
-      const cardRole = card.querySelector('.text-xs.uppercase.tracking-wide');
-      if (cardRole) cardRole.textContent = project.role;
-      
-      const cardSummary = card.querySelector('.text-sm.text-slate-300');
-      if (cardSummary) cardSummary.textContent = project.summary;
-      
-      // Update button labels
-      const buttons = card.querySelectorAll('a span, button span');
-      if (buttons.length >= 3) {
-        const githubBtn = buttons[0];
-        const liveBtn = buttons[1];
-        const detailsBtn = buttons[2];
-        
-        if (githubBtn) githubBtn.textContent = 'GitHub';
-        if (liveBtn) liveBtn.textContent = this.currentLang === 'en' ? 'Live demo' : 'Demo en vivo';
-        if (detailsBtn) detailsBtn.textContent = this.currentLang === 'en' ? 'View details' : 'Ver detalles';
-      }
-    });
-    
-    // Update modal case study labels
-    const modalLabels = document.querySelectorAll('#project-modal h3.uppercase');
-    const caseStudyKeys = ['problem', 'requirements', 'decisions', 'technologies', 'approach', 'results'];
-    caseStudyKeys.forEach((key, index) => {
-      if (modalLabels[index] && t.projects.caseStudyStructure[key]) {
-        modalLabels[index].textContent = t.projects.caseStudyStructure[key];
-      }
-    });
-  }
-
-  private updateContact(t: any): void {
-    const heading = document.querySelector('#contact h2');
-    if (heading) heading.textContent = t.contactSection.heading;
-    
-    const intro = document.querySelector('#contact > header > .max-w-2xl');
-    if (intro) intro.textContent = t.contactSection.intro;
-    
-    // Update copy button text based on language
-    const copyText = document.getElementById('copy-text');
-    if (copyText && !copyText.textContent?.includes('Copied') && !copyText.textContent?.includes('Failed')) {
-      copyText.textContent = this.currentLang === 'en' ? 'Copy' : 'Copiar';
+    for (const attr of I18N_ATTRS) {
+      document.querySelectorAll(`[data-i18n-attr-${attr}]`).forEach(el => {
+        const path = el.getAttribute(`data-i18n-attr-${attr}`);
+        if (!path) return;
+        const value = this.resolve(t, path);
+        if (value !== undefined) el.setAttribute(attr, value);
+      });
     }
   }
 
   private updateLangButton(): void {
     const langButton = document.getElementById('lang-switcher');
     if (!langButton) return;
-    
+
+    const srOnly = langButton.querySelector('.sr-only');
     langButton.textContent = this.currentLang === 'en' ? 'ES' : 'EN';
-    langButton.setAttribute('aria-label', 
-      this.currentLang === 'en' ? 'Switch to Spanish' : 'Cambiar a Inglés'
-    );
+    if (srOnly) langButton.appendChild(srOnly);
   }
 }

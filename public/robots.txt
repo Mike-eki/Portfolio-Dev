@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mike-eki.github.io/Portfolio-Dev/sitemap-index.xml

@@ -1,57 +1,80 @@
 export const en = {
   common: {
-    siteTitle: 'Portfolio – Fullstack Developer',
+    siteTitle: 'Miqueas Moreno, Fullstack Developer',
+    skipToContent: 'Skip to content',
   },
   nav: {
     items: [
-      { id: 'hero', label: 'Home' },
-      { id: 'projects', label: 'Projects' },
+      { id: 'hero', label: 'Intro' },
+      { id: 'coder', label: 'Coder' },
+      { id: 'projects', label: 'Productions' },
       { id: 'contact', label: 'Contact' },
     ],
+    ariaTop: 'Back to top',
+    ariaLang: 'Switch to Spanish',
   },
   hero: {
-    eyebrow: 'Fullstack Developer',
-    title: 'Miqueas Moreno', // TODO: Replace "Your Name" with your real name
+    title: 'Fullstack Developer',
+    tagline: 'everything by Miqueas Moreno',
     subtitle:
-      'Where I am from, what I did, what I am doing right now, and where I am going',
+      'I build web products end to end: backend, frontend, and the details people actually notice.',
     ctaContact: 'Get in touch',
+    portraitAlt: 'Portrait of Miqueas Moreno',
+  },
+  demo: {
+    bootline: 'running miqueas.intro',
+    greeting:
+      'GREETINGS TO CODERS + RECRUITERS + CLIENTS + THE CURIOUS ++ THIS SITE RUNS ON A KEYBOARD ++ J/K TO MOVE · L FOR ESPAÑOL · CTRL+K FOR COMMANDS ++ NO TRACKERS WERE HARMED ++ ',
+    greetingTouch:
+      'GREETINGS TO CODERS + RECRUITERS + CLIENTS + THE CURIOUS ++ SWIPE · TAP · EXPLORE ++ NO TRACKERS WERE HARMED ++ ',
+    greetinx:
+      'GREETINX TO · THE PATIENT · THE CURIOUS · THE ONES WHO PRESSED A KEY · AND YOU · ',
+    greetinxTouch:
+      'GREETINX TO · THE PATIENT · THE CURIOUS · THE ONES WHO SCROLLED BY · AND YOU · ',
+    parts: {
+      coder: 'Part 01 · The Coder',
+      productions: 'Part 02 · The Productions',
+      contact: 'Part 03 · Contact',
+    },
+    maker: 'the maker · argentina',
+    unreleased: 'Unreleased',
+    wipNote: 'still in the party coding room',
+    channel: 'Channel',
+    handle: 'Handle',
+    status: 'Status',
+    statusOnline: 'Online',
+    statusSoon: 'Soon',
+    actions: 'Actions',
+    endLine: 'END OF DEMO',
   },
   keyboardGuide: {
-    title: 'Keyboard Navigation',
+    title: 'Controls',
+    intro: 'This site runs on keys. Try them:',
+    openAria: 'Show controls',
+    closeAria: 'Close controls',
+    or: 'or',
     shortcuts: [
-      { keys: ['↑', '↓', '←', '→'], description: 'Navigate elements' },
-      { keys: ['Tab'], description: 'Form inputs' },
-      { keys: ['1-9'], description: 'Jump to section' },
+      { keys: ['J', 'K'], description: 'Navigate elements' },
+      { keys: ['1-4'], description: 'Jump to section' },
       { keys: ['L'], description: 'Toggle language' },
+      { keys: ['Ctrl+K', '/'], description: 'Command palette' },
       { keys: ['Enter'], description: 'Activate' },
       { keys: ['Esc'], description: 'Close' },
+      { keys: ['H'], description: 'Toggle controls' },
     ],
   },
   about: {
-    heading: 'Personal information',
-    nameLabel: 'Name',
-    roleLabel: 'Role',
-    name: 'Your full name here', // TODO: replace with your real name
-    role: 'Fullstack Developer',
+    heading: 'about the coder',
     summary:
-      '',
+      'I like taking a product all the way, from how the data is stored to how it feels in the hand.',
     principlesTitle: 'How I work',
     principles: [
-      'Problem-first mindset: understand the real need before choosing tools.',
-      'Balance of pragmatism and quality: ship value quickly without sacrificing long-term maintainability.',
-      'Strong fundamentals: separation of concerns, clear interfaces, and defensive code.',
+      'The problem first, the tools second, never the other way around.',
+      'Ship fast, but don’t write code that’s scary to touch later.',
+      'Boring where it counts: clear boundaries, clean interfaces, no magic.',
     ],
   },
   contactInfo: {
-    heading: 'Contact information',
-    emailLabel: 'Email',
-    emailValue: 'testing@example.com', // TODO: replace with your real email
-    linkedinLabel: 'LinkedIn',
-    linkedinUrl: 'https://www.linkedin.com/in/your-profile', // TODO
-    githubLabel: 'GitHub',
-    githubUrl: 'https://github.com/your-username', // TODO
-    otherHeading: 'Other platforms',
-    otherItems: ['Add portfolio links, dev communities, or speaking profiles here.'],
     tooltipEmail: 'Click to copy email',
     tooltipLinkedIn: 'View profile',
     tooltipGitHub: 'View repositories',
@@ -59,110 +82,134 @@ export const en = {
     failed: 'Failed',
     viewProfile: 'View professional profile',
     viewRepositories: 'Browse repositories & contributions',
-    connectText: 'Choose your preferred way to connect',
+    connectText: 'Pick a channel and say hi.',
+    reveal: 'Show email',
+    copy: 'Copy',
+    copyAria: 'Copy email address to clipboard',
+    pending: 'Soon',
+    writeEmail: 'Write email',
+    emailAria: 'Copy email address',
   },
   projects: {
-    heading: 'Projects',
+    heading: 'The productions',
     intro:
-      'A selection of projects that highlight how I design, implement, and ship production-ready solutions.',
+      'Things I’ve built or am building, each with its notes. Anything stamped UNRELEASED is still on the bench.',
     cards: [
       {
-        id: 'proj-1',
-        name: 'Project One',
-        role: 'Fullstack Developer',
-        summary: 'Brief description of the project, audience, and main value delivered.',
+        id: 'portfolio-dev',
+        name: 'Portfolio-Dev',
+        role: 'Design, code & copy',
+        summary:
+          'The site you’re on: a static, keyboard-driven, bilingual portfolio with no trackers.',
         technologies: ['Astro', 'TypeScript', 'Tailwind CSS'],
-        githubUrl: 'https://github.com/your-username/project-one', // TODO
-        liveUrl: 'https://example.com/project-one', // TODO
+        githubUrl: 'https://github.com/mike-eki/Portfolio-Dev',
+        liveUrl: 'https://mike-eki.github.io',
         image: {
-          src: 'images/projects/project-one-thumb.jpg', // TODO: add image in public/images/projects/
-          alt: 'Screenshot of Project One interface',
+          src: 'images/projects/portfolio-dev-thumb.png',
+          alt: 'Artwork of this site’s intro screen',
         },
         caseStudy: {
           problem:
-            'Short description of the main problem or challenge this project was solving for users or the business.',
-          requirements:
-            'Key functional and non-functional requirements, including performance, accessibility, and constraints.',
+            'Most developer portfolios look the same: same hero, same card grid, same footer. I wanted the site itself to be the proof of work: static and fast, fully keyboard-navigable, bilingual without duplicating routes, and honest about content that isn’t ready yet.',
           decisions:
-            'Important technical and design decisions, trade-offs made, and why they were chosen over alternatives.',
-          technologies:
-            'Explanation of why this stack (e.g. Astro, TypeScript, Tailwind) was appropriate for the project goals.',
-          approach:
-            'High-level description of the solution architecture, responsibilities of main components, and data flow.',
+            'Vanilla TypeScript instead of a framework runtime, so the whole page ships a few KB of JS. Astro for static output, Tailwind for tokens, plain DOM APIs for the keyboard controller. One generic data-i18n binding layer translates every element, so no component carries per-locale code. Pending channels render as “soon”, never fake links.',
           results:
-            'Measurable or observable impact: performance improvements, user feedback, maintainability, or reliability gains.',
+            'You’re looking at it. Press J, K, L or Ctrl+K and the interface answers.',
+          schema: [['en / es dict', 'data-i18n', 'dom']],
         },
       },
       {
-        id: 'proj-2',
-        name: 'Project Two',
-        role: 'Backend & API design',
-        summary: 'Another example that focuses on API design, performance, or integrations.',
-        technologies: ['Node.js', 'PostgreSQL'],
-        githubUrl: 'https://github.com/your-username/project-two', // TODO
-        liveUrl: '',
+        id: 'cam-cursos',
+        name: 'CAM Cursos',
+        role: 'Frontend site',
+        summary: 'Course and institute website for CAM, built with Astro.',
+        technologies: ['Astro', 'TypeScript'],
+        githubUrl: 'https://github.com/mike-eki/CAM-Cursos-Web',
+        draft: true,
         image: {
-          src: 'images/projects/project-two-thumb.jpg', // TODO
-          alt: 'Diagram or dashboard related to Project Two backend/API work',
+          src: 'images/projects/cam-cursos-thumb.png',
+          alt: 'Artwork for CAM Cursos: a panel of stacked course rows',
         },
-        caseStudy: {
-          problem:
-            'Core backend or API problem, such as performance bottlenecks, unreliable integrations, or scaling needs.',
-          requirements:
-            'Throughput, latency, reliability, and integration requirements that shaped the system design.',
-          decisions:
-            'Key decisions around database modeling, API contracts, error handling, and observability.',
-          technologies:
-            'Reasons for using Node.js, PostgreSQL, and any related infra or tooling in this context.',
-          approach:
-            'How the solution was structured: layers, patterns, and how changes were tested and rolled out.',
-          results:
-            'Concrete improvements such as reduced response times, fewer incidents, or faster feature delivery.',
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
+      },
+      {
+        id: 'educativa-downloader',
+        name: 'Educativa Downloader',
+        role: 'Automation script',
+        summary:
+          'An automation script that downloads student projects from the Educativa web platform and unzips them.',
+        technologies: ['Python', 'Selenium'],
+        githubUrl: 'https://github.com/mike-eki/Auto-Download-EcuativaProjects',
+        draft: true,
+        image: {
+          src: 'images/projects/educativa-downloader-thumb.png',
+          alt: 'Artwork for Educativa Downloader: an arrow dropping files into a tray',
         },
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
+      },
+      {
+        id: 'loan-api',
+        name: 'LoanAPI',
+        role: 'Backend API',
+        summary: 'A backend Web API for loans, written in C# with ASP.NET.',
+        technologies: ['C#', 'ASP.NET', 'Entity Framework'],
+        githubUrl: 'https://github.com/mike-eki/LoanAPI',
+        draft: true,
+        image: {
+          src: 'images/projects/loan-api-thumb.png',
+          alt: 'Artwork for LoanAPI: a ledger-style data grid',
+        },
+        caseStudy: { problem: '', decisions: '', results: '', schema: [] },
       },
     ],
+    buttons: {
+      github: 'GitHub',
+      liveDemo: 'Run it',
+      info: 'info',
+    },
+    zoomImage: 'Enlarge image',
+    zoomCloseAria: 'Close image',
+    inProgress: 'Unreleased',
+    stackLabel: 'stack:',
+    modal: {
+      subtitle: 'info screen',
+      closeAria: 'Close details',
+      pendingSection:
+        'Still in the party coding room. This section lands with the real project.',
+    },
     caseStudyStructure: {
-      problem: 'Problem / challenge',
-      requirements: 'Requirements & constraints',
-      decisions: 'Technical & design decisions',
-      technologies: 'Technologies & why they were chosen',
-      approach: 'Solution approach',
+      problem: 'Problem',
+      decisions: 'How it’s built',
+      schema: 'Diagram',
       results: 'Results & impact',
     },
-  },
-  // experience section intentionally omitted from UI for now to keep the portfolio focused on projects
-  experience: {
-    heading: 'Experience',
-    intro:
-      'Experience that shaped how I design systems, work with teams, and deliver reliable software.',
-    items: [
-      {
-        id: 'exp-1',
-        role: 'Software Engineer / Fullstack',
-        company: 'Your Company or Project', // TODO
-        period: 'YYYY  YYYY', // TODO
-        summary:
-          'Short description of your responsibilities, ownership areas, and type of products you worked on.',
-        highlights: [
-          'Designed and implemented features across the stack (frontend, backend, data).',
-          'Improved performance, observability, or reliability in existing systems.',
-        ],
-      },
-    ],
   },
   contactSection: {
     heading: 'Contact',
     intro:
-      'Interested in collaborating, hiring, or discussing a project? Use the form below or reach out directly via email.',
-    visualHint: "Let's build something great together",
-    form: {
-      nameLabel: 'Name',
-      emailLabel: 'Email',
-      messageLabel: 'Message',
-      submitLabel: 'Open email client',
-      helperText:
-        'This form does not store data. It opens your email client so you stay in control of what you send.',
-    },
+      'Want to work together, have a question, or just feel like saying hi? Pick a channel.',
+  },
+  palette: {
+    triggerAria: 'Open command palette',
+    title: 'Command palette',
+    placeholder: 'Type a command…',
+    empty: 'No matching commands',
+    goToPrefix: 'Go to',
+    toggleLang: 'Toggle language (ES/EN)',
+    copyEmail: 'Copy email address',
+    writeEmail: 'Write email',
+    openGitHub: 'Open GitHub profile',
+    openLinkedIn: 'Open LinkedIn profile',
+    toggleGuide: 'Toggle controls',
+    hintNavigate: 'navigate',
+    hintRun: 'run',
+    hintClose: 'close',
+  },
+  footer: {
+    built: 'Built with',
+    source: 'Source on GitHub',
+    noTracking: 'No trackers were harmed',
+    revision: 'v1.0 · first public release',
   },
 };
 

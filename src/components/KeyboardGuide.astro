@@ -6,148 +6,201 @@ interface KeyboardShortcut {
 
 interface Props {
   title: string;
+  intro: string;
   shortcuts: KeyboardShortcut[];
 }
 
-const { title, shortcuts } = Astro.props;
+const { title, intro, shortcuts } = Astro.props;
+
+// Each keycap carries the key that drives it so a keypress can light it.
+const capFor = (key: string) => {
+  const k = key.toLowerCase();
+  if (k.includes('ctrl')) return 'ctrl-k';
+  if (k === 'esc') return 'esc';
+  return k;
+};
 ---
 
-<div 
-  id="keyboard-guide-banner"
-  class="fixed top-0 left-0 right-0 z-[60] bg-slate-950/95 backdrop-blur-sm border-b border-slate-800 px-4 py-2 hidden"
+<!-- The help screen: a small floating window that lives minimized as a chip
+     in the corner and expands on click (or H). Its keycaps are live — pressing
+     a key lights the cap, so the tutorial demonstrates itself. -->
+<button
+  id="keyboard-guide-chip"
+  type="button"
+  class="fixed bottom-5 right-5 z-[60] hidden flex items-center gap-2 border border-metal/40 bg-void/95 px-2.5 py-1.5 backdrop-blur-sm transition-colors hover:border-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+  aria-label="Show controls"
+  data-i18n-attr-aria-label="keyboardGuide.openAria"
 >
-  <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-    <div class="flex items-center gap-6 overflow-x-auto scrollbar-hide">
-      <span class="text-xs font-semibold text-sky-400 whitespace-nowrap flex items-center gap-1.5">
-        <span class="text-lg">⌨️</span>
-        <span>{title}</span>
-      </span>
-      <div class="flex items-center gap-4">
-        {shortcuts.map((shortcut) => (
-          <div class="flex items-center gap-2 whitespace-nowrap">
-            <div class="flex gap-0.5">
-              {shortcut.keys.map((key) => (
-                <kbd class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded border border-slate-600 bg-slate-800 font-mono text-[9px] text-slate-200 shadow-sm">
-                  {key}
-                </kbd>
-              ))}
-            </div>
-            <span class="text-[10px] text-slate-400">{shortcut.description}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+  <kbd
+    class="inline-flex h-5 min-w-[20px] items-center justify-center border border-metal/50 bg-void px-1.5 font-mono text-[11px] uppercase text-star"
+    data-keycap="h"
+    aria-hidden="true"
+    >H</kbd
+  >
+  <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-metal" data-i18n="keyboardGuide.title">
+    {title}
+  </span>
+</button>
+
+<aside
+  id="keyboard-guide-panel"
+  class="fixed bottom-5 right-5 z-[60] hidden w-80 max-w-[calc(100vw-2.5rem)] border border-metal/40 bg-void/95 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="keyboard-guide-title"
+>
+  <div class="flex items-center justify-between border-b border-metal/25 px-3.5 py-2.5">
+    <p
+      id="keyboard-guide-title"
+      class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-cyan"
+    >
+      <span aria-hidden="true" class="inline-block h-2 w-2 border border-cyan"></span>
+      <span data-i18n="keyboardGuide.title">{title}</span>
+    </p>
     <button
       type="button"
       id="close-keyboard-guide"
-      class="flex-shrink-0 text-slate-400 hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 rounded p-1"
-      aria-label="Close keyboard guide"
+      class="flex-shrink-0 border border-metal/40 p-1 text-metal transition-colors hover:border-cyan hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+      aria-label="Close controls"
+      data-i18n-attr-aria-label="keyboardGuide.closeAria"
     >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </button>
   </div>
-</div>
+  <div class="px-3.5 py-3">
+    <p class="font-mono text-[11px] leading-relaxed text-metal" data-i18n="keyboardGuide.intro">
+      {intro}
+    </p>
+    <ul class="mt-3 space-y-2">
+      {shortcuts.map((shortcut, index) => (
+        <li class="flex items-center gap-3">
+          <span class="flex w-[6.5rem] flex-shrink-0 items-center gap-1">
+            {shortcut.keys.map((key, keyIndex) => (
+              <>
+                {keyIndex > 0 && (
+                  <span class="px-0.5 font-mono text-[11px] text-metal" data-i18n="keyboardGuide.or">or</span>
+                )}
+                <kbd
+                  class="inline-flex h-5 min-w-[20px] items-center justify-center border border-metal/50 bg-void px-1.5 font-mono text-[11px] uppercase text-star transition-colors duration-150"
+                  data-keycap={capFor(key)}
+                >
+                  {key}
+                </kbd>
+              </>
+            ))}
+          </span>
+          <span class="font-mono text-[11px] text-metal" data-i18n={`keyboardGuide.shortcuts.${index}.description`}>
+            {shortcut.description}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</aside>
 
 <script>
-  // Show keyboard guide banner on first keyboard interaction
-  let hasShownBanner = false;
-  
-  function updateNavPosition() {
-    const banner = document.getElementById('keyboard-guide-banner');
-    const nav = document.getElementById('main-nav');
-    
-    if (banner && nav) {
-      if (banner.classList.contains('hidden')) {
-        nav.style.top = '0';
-      } else {
-        const bannerHeight = banner.offsetHeight;
-        nav.style.top = `${bannerHeight}px`;
-      }
-    }
+  import { isAnyOverlayOpen } from '../utils/overlay';
+
+  // Desktop-class devices only: the PRIMARY pointer must be fine and able to
+  // hover. `any-pointer` would also pass on tablets with a mouse/trackpad or
+  // stylus attached — this stays hidden no matter the peripherals.
+  const hasKeyboard = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+  const panel = document.getElementById('keyboard-guide-panel');
+  const chip = document.getElementById('keyboard-guide-chip');
+
+  function expandPanel() {
+    if (!hasKeyboard || !panel) return;
+    chip?.classList.add('hidden');
+    panel.classList.remove('hidden');
   }
-  
-  function showKeyboardGuide() {
-    if (!hasShownBanner) {
-      const banner = document.getElementById('keyboard-guide-banner');
-      if (banner) {
-        banner.classList.remove('hidden');
-        hasShownBanner = true;
-        updateNavPosition();
-      }
-    }
+
+  function collapsePanel() {
+    if (!panel) return;
+    panel.classList.add('hidden');
+    if (hasKeyboard) chip?.classList.remove('hidden');
   }
-  
-  function hideKeyboardGuide() {
-    const banner = document.getElementById('keyboard-guide-banner');
-    if (banner) {
-      banner.classList.add('hidden');
-      updateNavPosition();
-    }
-  }
-  
-  // Show on any keyboard navigation key
-  document.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key)) {
-      showKeyboardGuide();
-    }
-  }, { once: true });
-  
-  // Close on Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const banner = document.getElementById('keyboard-guide-banner');
-      if (banner && !banner.classList.contains('hidden')) {
-        hideKeyboardGuide();
-      }
-    }
-  });
-  
+
   function toggleKeyboardGuide() {
-    const banner = document.getElementById('keyboard-guide-banner');
-    if (banner) {
-      if (banner.classList.contains('hidden')) {
-        banner.classList.remove('hidden');
-        hasShownBanner = true;
-        updateNavPosition();
-      } else {
-        hideKeyboardGuide();
-      }
+    if (!panel || !hasKeyboard) return;
+    if (panel.classList.contains('hidden')) {
+      expandPanel();
+    } else {
+      collapsePanel();
     }
   }
-  
-  // Close button handler
-  document.addEventListener('DOMContentLoaded', () => {
-    const closeBtn = document.getElementById('close-keyboard-guide');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', hideKeyboardGuide);
-    }
-    
-    // Toggle button handler (from nav)
-    const toggleBtn = document.getElementById('keyboard-guide-toggle');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', toggleKeyboardGuide);
-    }
-    
-    // Show banner on load if user has a keyboard (fine pointer)
-    const hasKeyboard = window.matchMedia('(pointer: fine)').matches;
-    if (hasKeyboard) {
-      showKeyboardGuide();
-    }
-    
-    // Initial position update
-    updateNavPosition();
-  });
+
+  const isTyping = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    return !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+  };
+
+  // Everything below is desktop-only: on touch devices no listener registers
+  // and nothing can reveal the window.
+  if (hasKeyboard) {
+    // Introduce itself minimized on every page entry — the chip is the invite.
+    setTimeout(() => chip?.classList.remove('hidden'), 1400);
+
+    // Close on Escape — back to the minimized chip, but let an open palette or
+    // modal consume it first
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !panel || panel.classList.contains('hidden')) return;
+      if (isAnyOverlayOpen()) return;
+      collapsePanel();
+    });
+
+    // 'h' for help — toggles this window at any time. Modifiers bail so
+    // Ctrl+H (browser history) and Cmd+H (hide window) keep their native jobs.
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() !== 'h' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
+      if (isAnyOverlayOpen()) return;
+      e.preventDefault();
+      toggleKeyboardGuide();
+    });
+
+    // The command palette reopens the guide through this event.
+    window.addEventListener('portfolio:toggle-keyboard-guide', toggleKeyboardGuide);
+
+    chip?.addEventListener('click', expandPanel);
+    document.getElementById('close-keyboard-guide')?.addEventListener('click', collapsePanel);
+
+    // Live keycaps: pressing a key lights its cap — the window demonstrates itself.
+    const caps = document.querySelectorAll<HTMLElement>('[data-keycap]');
+    const timers = new Map<HTMLElement, number>();
+    const capKey = (e: KeyboardEvent): string | null => {
+      if (e.ctrlKey || e.metaKey) return e.key.toLowerCase() === 'k' ? 'ctrl-k' : null;
+      if (e.altKey) return null;
+      const k = e.key.toLowerCase();
+      if (k === 'j' || k === 'k' || k === 'l' || k === 'enter' || k === 'h' || k === '/') return k;
+      if (k === 'escape') return 'esc';
+      if (/^[1-9]$/.test(k)) return '1-4';
+      return null;
+    };
+    document.addEventListener('keydown', (e) => {
+      const key = capKey(e);
+      if (!key) return;
+      caps.forEach((cap) => {
+        if (cap.dataset.keycap !== key) return;
+        cap.classList.add('key-live');
+        const prev = timers.get(cap);
+        if (prev) clearTimeout(prev);
+        timers.set(cap, window.setTimeout(() => cap.classList.remove('key-live'), 300));
+      });
+    });
+  }
 </script>
 
 <style>
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  #keyboard-guide-panel,
+  #keyboard-guide-chip {
+    animation: kg-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+
+  @keyframes kg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 </style>

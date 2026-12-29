@@ -1,24 +1,69 @@
 ---
 import '../styles/global.css';
+import antonWoff2Url from '../assets/fonts/anton-latin-400.woff2?url';
 
 interface Props {
   title?: string;
+  description?: string;
   lang?: string;
+  ogImage?: string;
 }
 
-const { title = 'Portfolio', lang = 'en' } = Astro.props as Props;
+// BASE_URL may omit the trailing slash depending on how `base` is configured.
+const base = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/`;
+const {
+  title = 'Portfolio',
+  description = 'Miqueas Moreno, Fullstack Developer. I build web products end to end, and this site is one of them: keyboard-driven, bilingual, no trackers.',
+  lang = 'en',
+  ogImage = `${base}og-cover.png`,
+} = Astro.props as Props;
+
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const ogImageUrl = Astro.site ? new URL(ogImage, Astro.site) : undefined;
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Miqueas Moreno',
+  jobTitle: 'Fullstack Developer',
+  url: Astro.site,
+};
 ---
 
+<!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/x-icon" sizes="32x32" href={`${base}favicon.ico`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#05060d" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:site_name" content="Miqueas Moreno" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <link rel="preload" href={antonWoff2Url} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </head>
   <body>
+    <a
+      href="#main-content"
+      data-i18n="common.skipToContent"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:border focus:border-cyan focus:bg-void focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-cyan"
+    >
+      Skip to content
+    </a>
     <slot />
   </body>
 </html>

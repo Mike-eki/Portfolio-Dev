@@ -1,168 +1,226 @@
 ---
+import { Image } from 'astro:assets';
 import ArrowRight from '../icons/ArrowRight.astro';
 import GitHub from '../icons/GitHub.astro';
 import LinkedIn from '../icons/LinkedIn.astro';
 import Email from '../icons/Email.astro';
+import SocialLink from '../SocialLink.astro';
+import { isPlaceholderUrl } from '../../config/site';
+import Scroller from '../Scroller.astro';
+import portrait from '../../assets/profile-hero.png';
+import { micro as microBase } from '../../styles/classes';
 
 interface Props {
   hero: {
-    eyebrow: string;
     title: string;
+    tagline: string;
     subtitle: string;
     ctaContact: string;
+    portraitAlt: string;
   };
   about: {
     heading: string;
-    nameLabel: string;
-    roleLabel: string;
-    name: string;
-    role: string;
     summary: string;
     principlesTitle: string;
     principles: string[];
   };
+  demo: {
+    bootline: string;
+    greeting: string;
+    parts: {
+      coder: string;
+      productions: string;
+      contact: string;
+    };
+    maker: string;
+  };
   contactInfo: {
-    emailValue: string;
-    linkedinUrl: string;
-    githubUrl: string;
     tooltipEmail: string;
     tooltipLinkedIn: string;
     tooltipGitHub: string;
     copied: string;
     failed: string;
+    pending: string;
   };
+  githubUrl: string;
+  linkedinUrl: string;
   encodedEmail: string;
+  emailPending: boolean;
 }
 
-const { hero, about, contactInfo, encodedEmail } = Astro.props as Props;
+const { hero, about, demo, contactInfo, githubUrl, linkedinUrl, encodedEmail, emailPending } = Astro.props as Props;
+const linkedinPending = isPlaceholderUrl(linkedinUrl);
+const githubPending = isPlaceholderUrl(githubUrl);
+
+const micro = `${microBase} text-metal`;
 ---
 
-<section id="hero" class="min-h-screen flex flex-col md:flex-row md:items-center justify-center gap-8 md:gap-8 lg:gap-12 px-6 py-12 pt-24">
-  <div class="space-y-3">
-    <p class="text-sm uppercase tracking-[0.2em] text-sky-400">{hero.eyebrow}</p>
-    <h1 class="text-4xl sm:text-5xl font-semibold">{hero.title}</h1>
-    <p class="max-w-xl text-slate-300">{hero.subtitle}</p>
-    <div class="mt-6 flex flex-wrap items-center gap-4">
-      <a
-        id="hero-cta"
-        href="#contact"
-        class="inline-flex items-center gap-2 rounded-md bg-sky-500 px-5 py-2 text-sm font-medium text-slate-950 hover:bg-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+<section id="hero" class="px-6 pt-24 lg:pt-28">
+  <div class="mx-auto max-w-6xl">
+    <p class="font-mono text-[11px] text-metal">
+      &gt; <span data-i18n="demo.bootline">{demo.bootline}</span>
+      <span class="boot-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+    </p>
+    <!-- Intro slam -->
+    <div class="mt-10 text-center sm:mt-14">
+      <h1
+        class="font-display text-[clamp(2.25rem,11vw,6rem)] uppercase leading-[0.95] text-star"
+        style="text-shadow: 0 0 36px rgb(125 240 212 / 0.22);"
+        data-i18n="hero.title"
       >
-        <span>{hero.ctaContact}</span>
-        <ArrowRight />
-      </a>
-      <div class="flex items-center gap-3 pl-3 border-l border-slate-700">
-        <!-- Email with tooltip and copy functionality -->
-        <div class="relative group">
-          <button
+        {hero.title}
+      </h1>
+      <p class="mt-4 font-mono text-xs uppercase tracking-[0.3em] text-cyan sm:text-sm" data-i18n="hero.tagline">
+        {hero.tagline}
+      </p>
+      <p class="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-metal sm:text-base" data-i18n="hero.subtitle">
+        {hero.subtitle}
+      </p>
+
+      <!-- CTA + socials -->
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+        <a
+          id="hero-cta"
+          href="#contact"
+          class="inline-flex items-center gap-2 border border-cyan bg-cyan px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-void transition-colors hover:bg-star hover:border-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-void"
+        >
+          <span data-i18n="hero.ctaContact">{hero.ctaContact}</span>
+          <ArrowRight />
+        </a>
+        <div class="flex items-center gap-1">
+          <SocialLink
             id="hero-email-btn"
-            type="button"
+            disabled={emailPending || undefined}
+            ariaLabel="Copy email address"
+            ariaLabelKey="contactInfo.emailAria"
+            tooltip={emailPending ? contactInfo.pending : contactInfo.tooltipEmail}
+            tooltipKey={emailPending ? 'contactInfo.pending' : 'contactInfo.tooltipEmail'}
+            tooltipId="hero-email-tooltip"
             data-encoded={encodedEmail}
             data-copied={contactInfo.copied}
             data-failed={contactInfo.failed}
-            class="inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-300 hover:text-sky-400 hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-            aria-label="Copy email address"
           >
             <Email class="h-4 w-4" />
-          </button>
-          <!-- Tooltip -->
-          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-xs text-slate-200 rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all whitespace-nowrap pointer-events-none">
-            <span id="hero-email-tooltip">{contactInfo.tooltipEmail}</span>
-            <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
-          </div>
-        </div>
-
-        <!-- LinkedIn with tooltip -->
-        <div class="relative group">
-          <a
-            href={contactInfo.linkedinUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            class="inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-300 hover:text-sky-400 hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-            aria-label="LinkedIn"
+          </SocialLink>
+          <SocialLink
+            href={linkedinPending ? undefined : linkedinUrl}
+            disabled={linkedinPending || undefined}
+            ariaLabel="LinkedIn"
+            ariaLabelKey="contactInfo.tooltipLinkedIn"
+            tooltip={linkedinPending ? contactInfo.pending : contactInfo.tooltipLinkedIn}
+            tooltipKey={linkedinPending ? 'contactInfo.pending' : 'contactInfo.tooltipLinkedIn'}
           >
             <LinkedIn class="h-4 w-4" />
-          </a>
-          <!-- Tooltip -->
-          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-xs text-slate-200 rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all whitespace-nowrap pointer-events-none">
-            <span>{contactInfo.tooltipLinkedIn}</span>
-            <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
-          </div>
-        </div>
-
-        <!-- GitHub with tooltip -->
-        <div class="relative group">
-          <a
-            href={contactInfo.githubUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            class="inline-flex items-center justify-center w-9 h-9 rounded-md text-slate-300 hover:text-sky-400 hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-            aria-label="GitHub"
+          </SocialLink>
+          <SocialLink
+            href={githubPending ? undefined : githubUrl}
+            disabled={githubPending || undefined}
+            ariaLabel="GitHub"
+            ariaLabelKey="contactInfo.tooltipGitHub"
+            tooltip={githubPending ? contactInfo.pending : contactInfo.tooltipGitHub}
+            tooltipKey={githubPending ? 'contactInfo.pending' : 'contactInfo.tooltipGitHub'}
           >
             <GitHub class="h-4 w-4" />
-          </a>
-          <!-- Tooltip -->
-          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-xs text-slate-200 rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all whitespace-nowrap pointer-events-none">
-            <span>{contactInfo.tooltipGitHub}</span>
-            <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
-          </div>
+          </SocialLink>
         </div>
       </div>
+
     </div>
   </div>
 
-  <div class="flex items-center justify-center">
-    <div class="relative h-56 w-56 sm:h-64 sm:w-64 lg:h-72 lg:w-72 overflow-hidden rounded-full border-4 border-slate-800 bg-slate-900/60">
-      <img
-        src="images/profile-hero.jpg" 
-        alt="Portrait or illustration representing you as a fullstack developer"
-        class="h-full w-full object-cover opacity-90"
-      />
+  <!-- The greeting scroller — edge-to-edge, the intro's copper bar -->
+  <div class="-mx-6 mt-14">
+    <Scroller text={demo.greeting} i18nKey="demo.greeting" i18nKeyTouch="demo.greetingTouch" />
+  </div>
+</section>
+
+<!-- PART 01 · The Coder — its own landmark so it joins the numbered jumps -->
+<section id="coder" class="px-6 pb-16" aria-labelledby="coder-title">
+  <div class="mx-auto max-w-6xl">
+    <div class="mt-16 border-t border-metal/25 pt-10">
+      <h2
+        id="coder-title"
+        class="font-mono text-[11px] uppercase tracking-[0.18em] text-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-void"
+        tabindex="-1"
+        data-kb-stop
+        data-i18n="demo.parts.coder"
+      >
+        {demo.parts.coder}
+      </h2>
+      <div class="mt-8 grid items-start gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div>
+          <h3 class={micro} data-i18n="about.heading">{about.heading}</h3>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-star sm:text-base" data-i18n="about.summary">
+            {about.summary}
+          </p>
+          <h3 class={`${micro} mt-9`} data-i18n="about.principlesTitle">{about.principlesTitle}</h3>
+          <ul class="mt-4 space-y-3.5">
+            {about.principles.map((principle, index) => (
+              <li class="flex items-baseline gap-4 text-sm leading-relaxed text-star">
+                <span class="shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-gold">
+                  fx.{String(index + 1).padStart(2, '0')}
+                </span>
+                <span data-i18n={`about.principles.${index}`}>{principle}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <figure class="justify-self-center lg:justify-self-end">
+          <div class="border border-metal/40 p-1.5">
+            <Image
+              src={portrait}
+              alt={hero.portraitAlt}
+              format="webp"
+              loading="eager"
+              fetchpriority="high"
+              widths={[176, 208, 352, 416, 624]}
+              sizes="(min-width: 640px) 208px, 176px"
+              class="h-44 w-44 object-cover object-top sm:h-52 sm:w-52"
+              data-i18n-attr-alt="hero.portraitAlt"
+            />
+          </div>
+          <figcaption class={`${micro} mt-2 text-center`} data-i18n="demo.maker">
+            {demo.maker}
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  function decodeEmail(encoded: string): string {
-    return atob(encoded).split('').reverse().join('');
-  }
+  import { copyEncodedEmail } from '../../utils/clipboard';
+  import { contactStrings } from '../../i18n/current';
 
   document.addEventListener('DOMContentLoaded', () => {
     const emailBtn = document.getElementById('hero-email-btn');
     const tooltip = document.getElementById('hero-email-tooltip');
 
-    if (!emailBtn || !tooltip) return;
+    if (emailBtn && tooltip) {
+      const encodedEmail = emailBtn.dataset.encoded;
 
-    const encodedEmail = emailBtn.dataset.encoded;
-    if (!encodedEmail) return;
+      if (encodedEmail) {
+        const defaultTooltip = tooltip.textContent;
 
-    const email = decodeEmail(encodedEmail);
+        emailBtn.addEventListener('click', async () => {
+          const t = contactStrings();
+          const ok = await copyEncodedEmail(encodedEmail);
+          if (!ok) console.error('Failed to copy email');
 
-    const copiedText = emailBtn.dataset.copied || 'Copied';
-    const failedText = emailBtn.dataset.failed || 'Failed';
-    const originalTooltip = tooltip.textContent;
+          // Keep focus on the button: the tooltip (aria-live) announces the result
+          // and stays visible for keyboard users.
+          tooltip.textContent = ok
+            ? (t.copied ?? 'Copied') + '!'
+            : (t.failed ?? 'Failed');
 
-    emailBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(email);
-        tooltip.textContent = copiedText + '!';
-        
-        // Remove focus from button so tooltip hides on mouse leave
-        emailBtn.blur();
-        
-        // Reset after 2 seconds
-        setTimeout(() => {
-          tooltip.textContent = originalTooltip;
-        }, 2000);
-      } catch (err) {
-        console.error('Failed to copy email:', err);
-        tooltip.textContent = failedText;
-        emailBtn.blur();
-        
-        setTimeout(() => {
-          tooltip.textContent = originalTooltip;
-        }, 2000);
+          // Restore the tooltip in whatever language is active after 2s
+          setTimeout(() => {
+            tooltip.textContent = contactStrings().tooltipEmail ?? defaultTooltip;
+          }, 2000);
+        });
       }
-    });
+    }
+
   });
 </script>

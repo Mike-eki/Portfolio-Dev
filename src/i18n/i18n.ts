@@ -1,14 +1,11 @@
 import { en, type EnDict } from './en';
-import { es, type EsDict } from './es';
+import { es } from './es';
 
 export type Lang = 'en' | 'es';
 
-export type Dict = EnDict & EsDict;
+export type Dict = EnDict;
 
-const dictionaries: Record<Lang, Dict> = {
-  en: en as Dict,
-  es: es as Dict,
-};
+const dictionaries: Record<Lang, EnDict> = { en, es };
 
 export const DEFAULT_LANG: Lang = 'en';
 export const SUPPORTED_LANGS: Lang[] = ['en', 'es'];
