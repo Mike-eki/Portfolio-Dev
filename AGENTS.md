@@ -260,10 +260,10 @@ const { class: className = "h-4 w-4" } = Astro.props;
 
 Automatic deployment via GitHub Actions:
 - Triggers on push to `main` branch
-- `validate` job runs `pnpm astro check` (type-check gate)
-- Uses `withastro/action@v3` for install + build
-- Deploys to GitHub Pages
-- Site URL configured in `astro.config.mjs`
+- `validate` job runs `pnpm astro check` (type-check gate) on Node 24
+- Uses `withastro/action@v6` (Node 24) for install + build
+- Deploys to GitHub Pages with `actions/deploy-pages@v5`
+- Site URL and `base` configured in `astro.config.mjs`
 
 ## Notes
 
